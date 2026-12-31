@@ -15,12 +15,20 @@
   caption: caption,
 )
 
-#let g-table(body, caption) = figure(
-  body,
-  kind: table,
-  supplement: [Таблица],
-  caption: caption,
-)
+#let g-table(columns: none, align: left, header: (), caption: none, ..body) = {
+  let body-align = if type(align) == array { x => align.at(x) } else { _ => align }
+  figure(
+    table(
+      columns: columns,
+      align: (x, y) => if y == 0 { center + bottom } else { body-align(x) },
+      table.header(..header.map(h => strong(h))),
+      ..body,
+    ),
+    kind: table,
+    supplement: [Таблица],
+    caption: caption,
+  )
+}
 
 #let g-listing(body, caption) = figure(
   body,
@@ -64,6 +72,9 @@
     inset: (x: 4pt, y: 4pt),
   )[#it]
 
+  set math.equation(numbering: "1.")
+  set ref(supplement: none)
+
   set heading(numbering: "1.1")
   show heading: set block(above: 1.5em, below: 0.75em)
   show heading: it => {
@@ -90,7 +101,10 @@
     indent: 1.25cm,
   )
 
-  show figure: set block(above: 1em, below: 1em)
+  show figure: set block(
+    above: 1em,
+    below: 1em,
+  )
   set figure(gap: 1em)
   set figure(numbering: (..nums) => context {
     let section = counter(heading).get().first()
